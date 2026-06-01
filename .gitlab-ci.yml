@@ -5,6 +5,7 @@ stages:
 
 node-build:
   stage: build
+  when: manual
   tags:
     - test
     - kube

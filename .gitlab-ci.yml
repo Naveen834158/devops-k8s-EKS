@@ -3,6 +3,7 @@ stages:
   - sonarqube
   - docker-build-stage
   - trivy-scan
+  - docker-push
 
 node-build:
   stage: build
@@ -21,30 +22,35 @@ sonarqube-check:
   stage: sonarqube
   when: manual
   image: sonarsource/sonar-scanner-cli:latest
-
   tags:
     - test
     - kube
-
   script:
     - sonar-scanner
 
 docker-build-job:
   stage: docker-build-stage
   when: manual
-
   tags:
     - shell
-
   script:
     - docker version
     - docker build -t tetris-react:v1 .
 
 trivy-scan-job:
   stage: trivy-scan
-
+  when: manual
   tags:
     - shell
-
   script:
     - trivy image tetris-react:v1
+
+
+docker-push-job:
+  stage: docker-push
+  tags:
+    - shell
+  script:
+    - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
+    - docker tag tetris-react:v1 "$DOCKER_USERNAME/tetris-react:v1"
+    - docker push "$DOCKER_USERNAME/tetris-react:v1"

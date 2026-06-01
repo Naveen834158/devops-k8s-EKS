@@ -6,8 +6,6 @@ node-build:
   tags:
     - devops-k8s
 
-  image: node:16.2.0
-
   script:
   - whoami
   - which node

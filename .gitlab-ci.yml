@@ -9,7 +9,9 @@ node-build:
   image: node:16.2.0
 
   script:
-    - node -v
-    - npm -v
-    - npm install
-    - npm run build
+  - whoami
+  - which node
+  - node -v
+  - npm -v
+  - npm install
+  - npm run build

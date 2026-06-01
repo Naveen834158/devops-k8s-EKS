@@ -6,6 +6,8 @@ node-build:
   tags:
     - devops-k8s
 
+  image: node:16
+
   script:
     - node -v
     - npm -v

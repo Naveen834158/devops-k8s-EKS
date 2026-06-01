@@ -14,6 +14,7 @@ node-build:
     - node -v
     - npm install
     - npm run build
+    - trivy scan
 
 sonarqube-check:
   stage: sonarqube
@@ -28,6 +29,7 @@ sonarqube-check:
 
 docker-build-job:
   stage: docker-build-stage
+  when: manual
   image: docker:latest
 
   tags:
@@ -36,3 +38,12 @@ docker-build-job:
   script:
     - docker version
     - docker build -t tetris-react:v1 .
+
+trivy-scan:
+  stage: trivy-scan
+
+  tags:
+    - shell
+
+  script:
+    - trivy image tetris-react:v1

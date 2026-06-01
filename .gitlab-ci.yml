@@ -29,8 +29,7 @@ docker-build-job:
   image: docker:latest
 
   tags:
-    - test
-    - kube
+    - shell executor
 
   script:
     - docker version

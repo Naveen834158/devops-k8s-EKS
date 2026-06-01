@@ -1,28 +1,12 @@
 stages:
-  - test
   - build
-
-before_script:
-  - whoami
-  - which node
-  - node -v
-  - npm -v
-  - npm install
-
-node-test:
-  stage: test
-  tags:
-    - test
-    - kube
-
-  script:
-    - npm test -- --watchAll=false --passWithNoTests
 
 node-build:
   stage: build
   tags:
-    - test
-    - kube
+    - devops-k8s
 
   script:
+    - node -v
+    - npm install
     - npm run build

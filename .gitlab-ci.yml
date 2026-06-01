@@ -4,7 +4,6 @@ stages:
 
 node-build:
   stage: build
-  when: never
   tags:
     - test
     - kube
@@ -16,8 +15,6 @@ node-build:
 
 sonarqube-check:
   stage: sonarqube
-  when: never
-  
   image: sonarsource/sonar-scanner-cli:latest
   tags:
     - test

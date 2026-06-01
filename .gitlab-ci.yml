@@ -1,5 +1,6 @@
 stages:
   - build
+  - sonarqube
 
 node-build:
   stage: build
@@ -11,3 +12,16 @@ node-build:
     - node -v
     - npm install
     - npm run build
+
+sonarqube-check:
+  stage: sonarqube
+  tags:
+    - test
+    - kube
+
+  script:
+    - docker run --rm \
+      -e SONAR_HOST_URL=$SONAR_HOST_URL \
+      -e SONAR_TOKEN=$SONAR_TOKEN \
+      -v $CI_PROJECT_DIR:/usr/src \
+      sonarsource/sonar-scanner-cli:latest

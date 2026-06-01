@@ -1,0 +1,13 @@
+stages:
+  - build
+
+node-build:
+  stage: build
+  tags:
+    - devops-k8s
+
+  script:
+    - node -v
+    - npm -v
+    - npm install
+    - npm run build

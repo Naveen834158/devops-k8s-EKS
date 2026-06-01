@@ -1,6 +1,7 @@
 stages:
   - build
   - sonarqube
+  - docker-build-stage
 
 node-build:
   stage: build
@@ -22,3 +23,15 @@ sonarqube-check:
 
   script:
     - sonar-scanner
+
+docker-build-job:
+  stage: docker-build-stage
+  image: docker:latest
+
+  tags:
+    - test
+    - kube
+
+  script:
+    - docker version
+    - docker build -t tetris-react:v1 .

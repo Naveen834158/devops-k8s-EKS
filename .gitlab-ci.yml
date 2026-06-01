@@ -4,7 +4,8 @@ stages:
 node-build:
   stage: build
   tags:
-    - devops-k8s
+    - test
+    - kube
 
   script:
   - whoami

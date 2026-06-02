@@ -5,14 +5,16 @@ stages:
   - trivy-scan
   - docker-push
 
+variables:
+  IMAGE_NAME: "tetris-react"
+  IMAGE_TAG: "$CI_PIPELINE_ID"
+
 node-build:
   stage: build
   when: manual
-
   tags:
     - test
     - kube
-
   script:
     - node -v
     - npm install
@@ -30,21 +32,18 @@ sonarqube-check:
 
 docker-build-job:
   stage: docker-build-stage
-  when: manual
   tags:
     - shell
   script:
     - docker version
-    - docker build -t tetris-react:v1 .
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
 
 trivy-scan-job:
   stage: trivy-scan
-  when: manual
   tags:
     - shell
   script:
-    - trivy image tetris-react:v1
-
+    - trivy image $IMAGE_NAME:$IMAGE_TAG
 
 docker-push-job:
   stage: docker-push
@@ -52,5 +51,5 @@ docker-push-job:
     - shell
   script:
     - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
-    - docker tag tetris-react:v1 "$DOCKER_USERNAME/tetris-react:v1"
-    - docker push "$DOCKER_USERNAME/tetris-react:v1"
+    - docker tag $IMAGE_NAME:$IMAGE_TAG $DOCKER_USERNAME/$IMAGE_NAME:$IMAGE_TAG
+    - docker push $DOCKER_USERNAME/$IMAGE_NAME:$IMAGE_TAG

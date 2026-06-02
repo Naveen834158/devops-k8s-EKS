@@ -11,7 +11,6 @@ variables:
 
 node-build:
   stage: build
-  when: manual
   tags:
     - test
     - kube
@@ -22,7 +21,6 @@ node-build:
 
 sonarqube-check:
   stage: sonarqube
-  when: manual
   image: sonarsource/sonar-scanner-cli:latest
   tags:
     - test

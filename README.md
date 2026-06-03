@@ -1,288 +1,321 @@
-# React Tetris V1
+# DevSecOps GitOps Project – React Application Deployment on Amazon EKS
 
-Tetris game built with React
+## Overview
 
-<h1 align="center">
-  <img alt="React tetris " title="#React tetris desktop" src="./images/game.jpg" />
-</h1>
+This project demonstrates an end-to-end DevSecOps and GitOps workflow for deploying a React application on Amazon EKS using GitLab CI/CD, Docker, Trivy, Helm, ArgoCD, and Kubernetes.
 
+The objective of this project is to automate application delivery while integrating security scans and GitOps deployment practices.
 
-Use Sonarqube block 
+---
+
+## Architecture
+
+```text
+Developer
+    │
+    ▼
+GitLab Repository
+    │
+    ▼
+GitLab CI/CD Pipeline
+    │
+    ├── Build Stage
+    ├── SonarQube Analysis
+    ├── Docker Build
+    ├── Trivy Security Scan
+    └── Docker Push
+    │
+    ▼
+Docker Hub
+    │
+    ▼
+GitOps Repository (Helm Charts)
+    │
+    ▼
+ArgoCD
+    │
+    ▼
+Amazon EKS
 ```
-environment {
-        SCANNER_HOME=tool 'sonar-scanner'
-      }
 
-stage("Sonarqube Analysis "){
-            steps{
-                withSonarQubeEnv('sonar-server') {
-                    sh ''' $SCANNER_HOME/bin/sonar-scanner -Dsonar.projectName=Amazon \
-                    -Dsonar.projectKey=Amazon '''
-                }
-            }
-        }
-```        
+---
 
-Owasp block
+## Technologies Used
+
+| Tool         | Purpose                           |
+| ------------ | --------------------------------- |
+| GitLab       | Source Code Management            |
+| GitLab CI/CD | Continuous Integration & Delivery |
+| SonarQube    | Code Quality Analysis             |
+| Docker       | Containerization                  |
+| Trivy        | Vulnerability Scanning            |
+| Docker Hub   | Container Registry                |
+| Helm         | Kubernetes Package Management     |
+| ArgoCD       | GitOps Deployment Tool            |
+| Amazon EKS   | Managed Kubernetes Service        |
+| Kubernetes   | Container Orchestration           |
+
+---
+
+## CI/CD Pipeline Stages
+
+### 1. Build Stage
+
+The application source code is compiled and dependencies are installed.
+
+```bash
+node -v
+npm install
+npm run build
 ```
-stage('OWASP FS SCAN') {
-            steps {
-                dependencyCheck additionalArguments: '--scan ./ --disableYarnAudit --disableNodeAudit', odcInstallation: 'DP-Check'
-                dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
-            }
-        }
+
+Purpose:
+
+* Install project dependencies
+* Generate production build artifacts
+* Validate build success
+
+---
+
+### 2. SonarQube Analysis
+
+Static code analysis is performed using SonarQube.
+
+```bash
+sonar-scanner
 ```
 
-# ARGO CD SETUP
-https://archive.eksworkshop.com/intermediate/290_argocd/install/
+Purpose:
 
-# Image updater stage
+* Detect code smells
+* Identify bugs
+* Evaluate code quality
+* Maintain coding standards
+
+---
+
+### 3. Docker Build Stage
+
+Builds the Docker image from the application source code.
+
+```bash
+docker build -t $IMAGE_NAME:$IMAGE_TAG .
 ```
- environment {
-    GIT_REPO_NAME = "Tetris-manifest"
-    GIT_USER_NAME = "devops0014"
-  }
-    stage('Checkout Code') {
-      steps {
-        git branch: 'main', url: 'https://github.com/devops0014/k8s-project.git'
-      }
-    }
 
-    stage('Update Deployment File') {
-      steps {
-        script {
-          withCredentials([string(credentialsId: 'github', variable: 'GITHUB_TOKEN')]) {
-            // Determine the image name dynamically based on your versioning strategy
-            NEW_IMAGE_NAME = "shaikmustafa/tetris77:latest"
+Purpose:
 
-            // Replace the image name in the deployment.yaml file
-            sh "sed -i 's|image: .*|image: $NEW_IMAGE_NAME|' deployment.yml"
+* Package application and dependencies
+* Create portable container image
 
-            // Git commands to stage, commit, and push the changes
-            sh 'git add deployment.yml'
-            sh "git commit -m 'Update deployment image to $NEW_IMAGE_NAME'"
-            sh "git push https://${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main"
-          }
-        }
-      }
-    }
+Example:
 
+```text
+tetris-react:101
 ```
-###################################################################################################################################
 
+---
 
-LAUNCH INSTANCE WITH T2.LARGE
-SETUP JENKINS
-INSTALL GIT 
-INSTALL TRIVY 
+### 4. Trivy Security Scan
 
+Scans the Docker image for vulnerabilities.
 
-
-
- steps to install trivy:
-wget https://github.com/aquasecurity/trivy/releases/download/v0.18.3/trivy_0.18.3_Linux-64bit.tar.gz
-tar zxvf trivy_0.18.3_Linux-64bit.tar.gz
-sudo mv trivy /usr/local/bin/
-Vim .bashrc
-export PATH=$PATH:/usr/local/bin/
-source .bashrc  
-
-
-
-
-INSTALL DOCKER AND GIVE PERMISSIONS TO /VAR/RUN/DOCKER.SOCK
-CREATE A SONAR CONTAINER USING DOCKER  AND CONNECT TO SONARQUBE (docker run -d --name sonar -p 9000:9000 sonarqube:lts-community) 
-INSTALL THESE FOLLOWING PLUGINS (Eclipse Temurin Installer, SonarQube Scanner, NodeJs Plugin)
-
-
-
-Configure Java and Nodejs in Global Tool Configuration
-JDK NAME = jdk17 (jdk-17.0.8.1+1)  
-NODE NAME = node16 (NodeJs 16.2.0)
-
-
-
-
-Configure Sonar Server in Manage Jenkins
-CREATE A USER IN SONAR AND GENEARATE A TOKEN FOR THAT USER 
-ADD THESE TOKEN IN JENKINS CREDENTIALS 
-Now, go to Dashboard → Manage Jenkins → System and Add sonarqube and save it 
-
-Configure sonar in Global Tool Configuration
-SONAR NAME = sonar-scanner (SonarQube Scanner 5.0.1.3006)
-In the Sonarqube Dashboard add a quality gate also
-Administration → Configuration →Webhooks
-
-
-Install OWASP Dependency Check Plugins
-
-GotoDashboard → Manage Jenkins → Plugins → OWASP Dependency-Check. Click on it and install it without restart.
-First, we configured the Plugin and next, we had to configure the Tool
-Goto Dashboard → Manage Jenkins → Tools →
-Name: DP-Check (dependency-check 6.5.1) from github.com
-
-
-Install Docker pipeline plugin and store docker hub credentials 
-
-
-
-
-pipeline {
-    agent any
-    tools {
-        jdk 'jdk17'
-        nodejs 'node16'
-    }
-    environment {
-        SCANNER_HOME=tool 'mysonar'
-    }
-    stages {
-        stage ("Clean") {
-            steps {
-                cleanWs()
-            }
-        }
-        stage ("Code") {
-            steps {
-                git branch: 'main', url: 'https://github.com/devops0014/Zomato-Repo.git'
-            }
-        }
-        stage("Sonarqube Analysis") {
-            steps{
-                withSonarQubeEnv('mysonar') {
-                    sh ''' $SCANNER_HOME/bin/sonar-scanner -Dsonar.projectName=zomato \
-                    -Dsonar.projectKey=zomato '''
-                }
-            }
-        }
-        stage ("Quality Gates") {
-            steps {
-                script {
-                    waitForQualityGate abortPipeline: false, credentialsId: 'sonar-token'
-                }
-            }
-        }
-        stage ("Install dependencies") {
-            steps {
-                sh 'npm install'
-            }
-        }
-        stage ("OWASP") {
-            steps {
-                dependencyCheck additionalArguments: '--scan ./ --disableYarnAudit --disableNodeAudit', odcInstallation: 'Dp-Check'
-                dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
-            }
-        }
-        stage ("Trivy scan") {
-            steps {
-                sh "trivy fs . > trivyfs.txt"
-            }
-        }
-        
-        stage ("Build Dockerfile") {
-            steps {
-                sh 'docker build -t image1 .'
-            }
-        }
-        stage("Docker Build & Push"){
-            steps{
-                script{
-                    withDockerRegistry(credentialsId: 'docker-password') {
-                        sh "docker tag image1 shaikmustafa/loki:mydockerimage"
-                        sh "docker push shaikmustafa/loki:mydockerimage"
-                    }
-                }
-            }
-        }
-        stage ("Scan image") {
-            steps {
-                sh 'trivy image shaikmustafa/loki:mydockerimage'
-            }
-        }
-        stage ("Deploy") {
-            steps {
-                sh 'docker run -d --name zomato -p 3000:3000 shaikmustafa/loki:mydockerimage'
-            }
-        }
-    }
-}
+```bash
+trivy image $IMAGE_NAME:$IMAGE_TAG
+```
 
+Purpose:
 
+* Detect OS vulnerabilities
+* Detect package vulnerabilities
+* Improve container security
 
-=======================================================================================================================================
+---
 
-CREATE CLUSTER USING KOPS
+### 5. Docker Push Stage
 
-INSTALL HELM:
-curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 
-chmod 700 get_helm.sh
-./get_helm.sh
-helm version
+Pushes the Docker image to Docker Hub.
 
+```bash
+docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
 
+docker tag $IMAGE_NAME:$IMAGE_TAG \
+$DOCKER_USERNAME/$IMAGE_NAME:$IMAGE_TAG
 
+docker push \
+$DOCKER_USERNAME/$IMAGE_NAME:$IMAGE_TAG
+```
 
+Purpose:
 
-INSTALL ARGO CD USING HELM
-kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-kubectl get all -n argocd
+* Store versioned images
+* Make images available for Kubernetes deployment
 
+Example:
 
+```text
+naveenkannekanti83/tetris-react:101
+```
 
+---
 
+## GitOps Workflow
 
+A separate GitOps repository is used to store Helm charts and deployment configurations.
 
-EXPOSE ARGOCD SERVER:
-kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "LoadBalancer"}}'
-yum install jq -y
-export ARGOCD_SERVER='kubectl get svc argocd-server -n argocd -o json | jq --raw-output '.status.loadBalancer.ingress[0].hostname''
-echo $ARGOCD_SERVER
-kubectl get svc argocd-server -n argocd -o json | jq --raw-output .status.loadBalancer.ingress[0].hostname
-The above command will provide load balancer URL to access ARGO CD
+Repository Structure:
 
+```text
+tetris-react-gitops
+│
+└── tetris-react
+    ├── Chart.yaml
+    ├── values.yaml
+    └── templates
+```
 
+### values.yaml
 
+```yaml
+image:
+  repository: naveenkannekanti83/tetris-react
+  tag: v1
+```
 
+When the image tag changes:
 
+```yaml
+image:
+  repository: naveenkannekanti83/tetris-react
+  tag: v2
+```
 
-TO GET ARGO CD PASSWORD:
-export ARGO_PWD='kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d'
-echo $ARGO_PWD
-kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-The above command to provide password to access argo cd
+and the changes are pushed to GitLab, ArgoCD automatically synchronizes the new version to the Kubernetes cluster.
 
+---
 
+## ArgoCD
 
+ArgoCD continuously monitors the GitOps repository.
 
-CREATE APP AND FORCE IT 
-SETUP MONOTORING
+Responsibilities:
 
+* Monitor Git repository
+* Detect configuration changes
+* Synchronize Kubernetes manifests
+* Perform automated deployments
 
+Benefits:
 
+* Git as the single source of truth
+* Automated deployments
+* Easy rollback capability
+* Declarative infrastructure management
 
+---
 
+## Amazon EKS
 
+Amazon Elastic Kubernetes Service (EKS) is used as the Kubernetes platform.
 
-INSTALL LOKI AND PROMTAIL AND CONFIGURE IT TO GRAFANA
-mkdir grafana_configs
-cd grafana_configs
-wget https://raw.githubusercontent.com/grafana/loki/v2.8.0/cmd/loki/loki-local-config.yaml -O loki-config.yaml
-wget https://raw.githubusercontent.com/grafana/loki/v2.8.0/clients/cmd/promtail/promtail-docker-config.yaml -O promtail-config.yaml
-sudo docker run -d --name loki -v $(pwd):/mnt/config -p 3100:3100 grafana/loki:2.8.0 --config.file=/mnt/config/loki-config.yaml
-sudo docker run -d --name promtail -v $(pwd):/mnt/config -v /var/log:/var/log --link loki grafana/promtail:2.8.0 --config.file=/mnt/config/promtail-config.yaml
+Cluster Configuration:
 
+```yaml
+Cluster Name: devsecops-cluster
+Node Type: t3.medium
+Node Count: 1
+Region: ap-south-1
+```
 
+Responsibilities:
 
+* Run application workloads
+* Manage containers
+* Provide high availability
+* Enable scalability
 
+---
 
+## Security Implementation
 
+The project integrates security throughout the pipeline:
 
+### SonarQube
 
+* Static Application Security Testing (SAST)
+* Code Quality Analysis
 
+### Trivy
 
+* Container Vulnerability Scanning
+* OS Package Analysis
+* Dependency Vulnerability Detection
 
+---
 
+## CI/CD Pipeline File
 
+```yaml
+stages:
+  - build
+  - sonarqube
+  - docker-build-stage
+  - trivy-scan
+  - docker-push
+```
 
+Pipeline Flow:
 
+```text
+Build
+  ↓
+SonarQube
+  ↓
+Docker Build
+  ↓
+Trivy Scan
+  ↓
+Docker Push
+```
+
+---
+
+## Learning Outcomes
+
+Through this project, the following concepts were implemented:
+
+* GitLab CI/CD Pipelines
+* Docker Containerization
+* SonarQube Integration
+* Trivy Security Scanning
+* Docker Hub Registry Management
+* Helm Chart Creation
+* GitOps Methodology
+* ArgoCD Deployment Automation
+* Kubernetes Workloads
+* Amazon EKS Cluster Management
+
+---
+
+## Future Enhancements
+
+* Terraform-based Infrastructure Provisioning
+* KEDA Auto Scaling
+* Prometheus Monitoring
+* Grafana Dashboards
+* Loki Log Aggregation
+* AWS Load Balancer Controller
+* Secrets Management using External Secrets Operator
+* Multi-Environment Deployments (Dev, QA, Prod)
+
+---
+
+## Author
+
+**Naveen Kannekanti**
+
+Cloud / DevOps Engineer
+
+Technologies:
+AWS | Kubernetes | Docker | Helm | GitLab CI/CD | ArgoCD | GitOps | SonarQube | Trivy | Terraform
+
+    
